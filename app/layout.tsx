@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { LocaleSync } from "@/components/LocaleSync";
+import { GoatCounter } from "@/components/GoatCounter";
 import { profile } from "@/lib/profile";
 import "./globals.css";
 
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full bg-background text-foreground">
         <LocaleSync />
         {children}
+        <GoatCounter />
       </body>
     </html>
   );
