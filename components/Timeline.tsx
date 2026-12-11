@@ -1,7 +1,14 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/use-locale";
 
+/**
+ * How close, in CSS pixels, a year label may sit to the "now" marker before it
+ * gives way. Both labels are about 24px wide and centred on their dates, so
+ * they touch at 24px apart; the rest is breathing room.
+ */
+const NOW_CLEARANCE = 32;
 
 type Entry = {
   school: string;
@@ -45,12 +52,29 @@ export function Timeline({ entries, now }: { entries: Entry[]; now: string }) {
     (_, i) => min + i,
   );
 
+  // Collisions are a matter of pixels, not of dates: the same month apart is a
+  // clash on a narrow axis and clear on a wide one, so the axis is measured.
+  // It starts at its desktop width so the static render already drops the
+  // right label rather than flashing it in and out.
+  const axisRef = useRef<HTMLDivElement>(null);
+  const [axisWidth, setAxisWidth] = useState(576);
+  useEffect(() => {
+    const axis = axisRef.current;
+    if (!axis) return;
+    const observer = new ResizeObserver(([entry]) => setAxisWidth(entry.contentRect.width));
+    observer.observe(axis);
+    return () => observer.disconnect();
+  }, []);
+  const clearOfNow = (year: number) =>
+    (Math.abs(pct(year) - pct(nowYear)) / 100) * axisWidth >= NOW_CLEARANCE;
 
   return (
     <div className="max-w-3xl">
       {/* axis */}
-      <div className="relative mb-3 hidden h-4 sm:ml-48 sm:block">
-        {ticks.map((year) => (
+      <div ref={axisRef} className="relative mb-3 hidden h-4 sm:ml-48 sm:block">
+        {/* A year that would collide with "now" gives way to it; its gridline
+            still marks the year in every row below. */}
+        {ticks.filter(clearOfNow).map((year) => (
           <span
             key={year}
             className="absolute top-0 -translate-x-1/2 font-mono text-[10px] text-faint"
