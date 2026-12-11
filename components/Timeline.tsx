@@ -18,7 +18,40 @@ type Entry = {
   end?: string;
   expected?: boolean;
   kind: "education" | "work";
+  logo?: { src: string; color?: string; ratio: number; scale?: number };
 };
+
+/** Width of the column the marks sit in, in px (3rem). */
+const MARK_SLOT = 48;
+/**
+ * Every mark covers about the same area — that of a 28px square — rather than
+ * filling the same box. Fitted to one box, a wide wordmark shrinks to a sliver
+ * while a square badge fills it, and the set looks uneven.
+ */
+const MARK_AREA = 28 * 28;
+
+/**
+ * The institution's mark: in its own colours on the light theme; on the dark
+ * one, where the black wordmarks would vanish, its shape alone, drawn in the
+ * text colour (the file serves only as a mask). globals.css swaps the two.
+ */
+function Mark({ logo }: { logo?: Entry["logo"] }) {
+  if (!logo) return <span aria-hidden className="hidden sm:block" />;
+  const width = Math.min(Math.sqrt(MARK_AREA * logo.ratio) * (logo.scale ?? 1), MARK_SLOT);
+  const size = { width, height: width / logo.ratio };
+  const mask = `url(${logo.src}) center / contain no-repeat`;
+  // A fixed-width slot, so on a phone, where the mark leads the name, every
+  // name still starts at the same place.
+  return (
+    <span aria-hidden className="order-first flex w-12 shrink-0 justify-center sm:order-none">
+      <img src={logo.color ?? logo.src} alt="" className="mark-color block" style={size} />
+      <span
+        className="mark-mono bg-current text-muted transition-colors group-hover:text-foreground"
+        style={{ ...size, mask, WebkitMask: mask }}
+      />
+    </span>
+  );
+}
 
 /** "YYYY-MM" → a decimal year, so bars can be positioned by simple arithmetic. */
 function toYear(value: string) {
@@ -57,7 +90,7 @@ export function Timeline({ entries, now }: { entries: Entry[]; now: string }) {
   // It starts at its desktop width so the static render already drops the
   // right label rather than flashing it in and out.
   const axisRef = useRef<HTMLDivElement>(null);
-  const [axisWidth, setAxisWidth] = useState(576);
+  const [axisWidth, setAxisWidth] = useState(496);
   useEffect(() => {
     const axis = axisRef.current;
     if (!axis) return;
@@ -70,8 +103,9 @@ export function Timeline({ entries, now }: { entries: Entry[]; now: string }) {
 
   return (
     <div className="max-w-3xl">
-      {/* axis */}
-      <div ref={axisRef} className="relative mb-3 hidden h-4 sm:ml-48 sm:block">
+      {/* axis — starts where the bars do: the 12rem names, the 3rem marks
+          and the two 1rem gaps between them */}
+      <div ref={axisRef} className="relative mb-3 hidden h-4 sm:ml-[17rem] sm:block">
         {/* A year that would collide with "now" gives way to it; its gridline
             still marks the year in every row below. */}
         {ticks.filter(clearOfNow).map((year) => (
@@ -96,13 +130,18 @@ export function Timeline({ entries, now }: { entries: Entry[]; now: string }) {
           return (
             <li
               key={`${row.school}-${row.start}`}
-              className="group grid gap-y-1 sm:grid-cols-[12rem_1fr] sm:items-center sm:gap-x-4"
+              className="group grid gap-y-1 sm:grid-cols-[12rem_3rem_1fr] sm:items-center sm:gap-x-4"
             >
-              <div className="sm:text-right">
-                <h3 className="text-sm font-medium text-foreground/90 transition-colors group-hover:text-foreground">
-                  {row.school}
-                </h3>
-                <p className="text-xs leading-snug text-muted">{row.degree}</p>
+              {/* On a phone the mark leads the name; from sm up it gets its
+                  own column between the names and the bars. */}
+              <div className="flex items-center gap-3 sm:contents">
+                <div className="sm:text-right">
+                  <h3 className="text-sm font-medium text-foreground/90 transition-colors group-hover:text-foreground">
+                    {row.school}
+                  </h3>
+                  <p className="text-xs leading-snug text-muted">{row.degree}</p>
+                </div>
+                <Mark logo={row.logo} />
               </div>
 
               {/* track */}
@@ -160,7 +199,7 @@ export function Timeline({ entries, now }: { entries: Entry[]; now: string }) {
       </ol>
 
       {/* legend */}
-      <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 sm:ml-48">
+      <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 sm:ml-[17rem]">
         <span className="flex items-center gap-2 font-mono text-[10px] text-faint">
           <span className="h-2.5 w-5 rounded-[1px] border border-foreground/30 bg-foreground/5" />
           {t("timeline.education")}

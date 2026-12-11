@@ -32,6 +32,7 @@ export const profile = {
   education: [
     {
       school: "Tongji University",
+      logo: { src: "/logos/tongji.png", color: "/logos/tongji-color.png", ratio: 1 },
       degree: "Bachelor of Architecture",
       period: "Sep 2020 — Jun 2025",
       start: "2020-09",
@@ -40,6 +41,7 @@ export const profile = {
     },
     {
       school: "TU Graz",
+      logo: { src: "/logos/tugraz.svg", ratio: 2.72 },
       degree: "Exchange, Institute of Architecture and Media",
       period: "Mar — Jun 2024",
       start: "2024-03",
@@ -48,6 +50,7 @@ export const profile = {
     },
     {
       school: "Meituan",
+      logo: { src: "/logos/meituan.svg", color: "/logos/meituan-color.svg", ratio: 1.02, scale: 0.9 },
       degree: "AI Engineer, Intern",
       period: "May — Aug 2025",
       start: "2025-05",
@@ -56,6 +59,7 @@ export const profile = {
     },
     {
       school: "Carnegie Mellon University",
+      logo: { src: "/logos/cmu.svg", ratio: 1.57, scale: 1.15 },
       degree: "Master of Computational Design",
       period: "Aug 2025 — May 2027 (expected)",
       start: "2025-08",
@@ -65,6 +69,7 @@ export const profile = {
     },
     {
       school: "HILOS",
+      logo: { src: "/logos/hilos.png", ratio: 1.22, scale: 0.9 },
       degree: "AI Research Fellow",
       period: "Jun — Aug 2026",
       start: "2026-06",
@@ -73,6 +78,7 @@ export const profile = {
     },
     {
       school: "CMU Machine Learning Dept.",
+      logo: { src: "/logos/mld.png", ratio: 2.42 },
       degree: "Research Assistant, Prof. Matthew R. Gormley · Computer-use agents",
       period: "Nov 2026 — Present",
       start: "2026-11",
@@ -87,6 +93,16 @@ export const profile = {
     /** Runs past today — the stretch after now is drawn as projected. */
     expected?: boolean;
     kind: "education" | "work";
+    /**
+     * The institution's mark, from its own website, in public/logos. The light
+     * theme shows it in its own colours: `color`, or `src` itself where that
+     * file already is the coloured mark. The dark theme draws `src`'s shape in
+     * the text colour instead, since three of the marks are black and would
+     * vanish. `ratio` is its width over height, which sizes it; `scale` evens
+     * out optical weight — solid badges read larger than line art or a
+     * wordmark of the same area.
+     */
+    logo?: { src: string; color?: string; ratio: number; scale?: number };
   }[],
 
   /** Grouped capability lists — the "system configuration" panel. */

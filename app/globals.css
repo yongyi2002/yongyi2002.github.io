@@ -126,6 +126,13 @@ button:not(:disabled) {
 .group:hover .cover-mark--bl { bottom: -7px; left: -7px; }
 .group:hover .cover-mark--br { bottom: -7px; right: -7px; }
 
+/* Experience marks: brand colours on the light theme; on the dark one the
+   black wordmarks would vanish, so each mark is drawn as a shape in the text
+   colour instead (see Timeline). */
+.mark-mono { display: none; }
+:root[data-theme="dark"] .mark-color { display: none; }
+:root[data-theme="dark"] .mark-mono { display: block; }
+
 /* Several covers are documentation boards laid out on a white ground. On the
    light theme they sit on paper and behave; on the dark one that white arrives
    as a slab of glare against a near-black page, louder than anything else on
