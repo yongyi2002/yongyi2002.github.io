@@ -150,6 +150,34 @@ export const imageSizes: Record<string, { width: number; height: number }> = {
     "height": 1223,
     "width": 1890
   },
+  "/media/selection-repair/01.jpg": {
+    "height": 905,
+    "width": 1122
+  },
+  "/media/selection-repair/02.jpg": {
+    "height": 490,
+    "width": 1773
+  },
+  "/media/selection-repair/03.jpg": {
+    "height": 1535,
+    "width": 2000
+  },
+  "/media/selection-repair/04.jpg": {
+    "height": 682,
+    "width": 2100
+  },
+  "/media/selection-repair/05.jpg": {
+    "height": 1130,
+    "width": 1856
+  },
+  "/media/selection-repair/06.jpg": {
+    "height": 1835,
+    "width": 2600
+  },
+  "/media/selection-repair/hero.jpg": {
+    "height": 540,
+    "width": 960
+  },
   "/media/shape-grammar/01.jpg": {
     "height": 1467,
     "width": 2200

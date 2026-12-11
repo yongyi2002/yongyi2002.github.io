@@ -1,6 +1,11 @@
 export type GalleryImage = {
   src: string;
   caption?: string;
+  /**
+   * Widest it should be shown, in CSS pixels. For a sparse figure that would
+   * otherwise be blown up to the full column and dwarf the text around it.
+   */
+  maxWidth?: number;
 };
 
 export type ProjectCategory = "selected" | "other";
@@ -27,6 +32,18 @@ export type ResultsTable = {
 };
 
 export type ProjectLink = { label: string; href: string };
+
+/**
+ * One section of a project told as a short report. Figures sit with the text
+ * that discusses them rather than in a pile at the end, and `table` moves the
+ * project's results table into this section.
+ */
+export type ProjectSection = {
+  heading: string;
+  body: string[];
+  figures?: GalleryImage[];
+  table?: boolean;
+};
 
 /** A documentation clip. `poster` is shown until the viewer hits play. */
 export type ProjectVideo = { src: string; poster: string; caption?: string };
@@ -55,6 +72,12 @@ export type Project = {
   description: string[];
   /** Footnote-style credit shown under the description */
   note?: string;
+  /**
+   * The project told as a short report, in reading order: why it was done, how,
+   * what came out and what it means. When present the page reads section by
+   * section and `description` serves as the abstract.
+   */
+  sections?: ProjectSection[];
   /** Headline results, rendered as a stat row under the hero */
   stats?: Stat[];
   /** Quantitative results, rendered as a real table rather than a screenshot */
@@ -223,6 +246,139 @@ export const projects: Project[] = [
       { src: m("spatial-cue-fine-tuning", "03.jpg"), caption: "Accuracy by overlap setting and by target label across all eight configurations" },
       { src: m("spatial-cue-fine-tuning", "04.jpg"), caption: "Accuracy by bbox IoU bucket, accuracy against consistency, and rationale quality scores" },
     ],
+  },
+  {
+    slug: "selection-repair",
+    category: "selected",
+    title: "Selection Repair for 3D Part Editing",
+    subtitle: "Completing Imperfect 3D Part Selections",
+    year: "2026",
+    blurb:
+      "A learned module that completes fragmented part selections lifted from 2D prompts onto point clouds, and a study of what repaired masks do for editing.",
+    domains: ["AI/ML"],
+    kind: "Research Project",
+    meta: {
+      type: "Course project · 16-825 Learning for 3D Vision (CMU)",
+      collaborators: "Yunxiang Ma & Xinyi Li",
+    },
+    tags: [
+      "3D Point Clouds",
+      "Part Selection",
+      "PointNet++",
+      "DINOv2",
+      "Grounding DINO + SAM",
+      "PartNeXt",
+      "ARAP Deformation",
+    ],
+    description: [
+      "Selecting a part in a rendered image does not select the complete part in 3D. Occlusion, missed regions and false positives leave a lifted selection fragmented and noisy. We train a compact model that completes the intended part on a fixed point cloud, test it on 500 PartNeXt objects against smoothing, Point-SAM and a geometric segmentation baseline, and then ask whether a better selection also makes a better edit.",
+    ],
+    sections: [
+      {
+        heading: "Motivation",
+        body: [
+          "Part-level editing starts with a practical question: which points should move? Image foundation models make it easy to select what is visible in a render, with a text prompt or a few clicks. Lifted into 3D, that selection misses the hidden side of the part, picks up surfaces that do not belong to it, and gives similar targets different confidence.",
+          "The two kinds of prompt also ask for different things. Asking for legs should select every leg of the chair; clicking one leg should select that leg alone. Either way, the system has to infer the complete part from fragments it can only partly see.",
+        ],
+        figures: [
+          {
+            src: m("selection-repair", "01.jpg"),
+            caption: "Two selection intents on the same chair: a text prompt selects every part with that name, a click selects one instance",
+            maxWidth: 560,
+          },
+        ],
+      },
+      {
+        heading: "Approach",
+        body: [
+          "We place a compact learned module between 2D prompting and 3D interaction. The point cloud of 2,048 points is already complete, so the module decides which points belong to the selection rather than rebuilding any surface.",
+          "Text prompts run through Grounding DINO and SAM on eight rendered views; clicks run through SAM on one view. The soft masks are projected onto the points along with where each point was visible. Every point then carries its coordinates, the lifted score, its visibility, statistics over its 16 nearest neighbours and, optionally, DINOv2 features reduced to 64 dimensions. A small pointwise and global network repairs text selections and a compact PointNet++ repairs clicks, both trained with binary cross-entropy plus soft Dice.",
+          "The benchmark uses 500 PartNeXt objects from eight categories: 290 for training, 55 for validation, and a test set of 55 objects from the six training categories plus 100 from two categories never seen in training. All models, thresholds and baselines were frozen before a single run on the test set.",
+        ],
+        figures: [
+          {
+            src: m("selection-repair", "02.jpg"),
+            caption: "Pipeline: 2D prompting, a visibility-aware lift onto the fixed point cloud, and query-conditioned repair into per-point probabilities",
+          },
+        ],
+      },
+      {
+        heading: "Results",
+        body: [
+          "Repair beats neighbourhood smoothing in three of the four settings: by 6.5 points on seen-category text, 8.1 on seen-category clicks and 2.4 on unseen-category clicks. Text on unseen categories is the exception, where smoothing stays ahead by 2.5 points. A baseline that segments the shape first and lets each segment vote shows the same pattern, so learning adds value beyond that fixed geometric rule for seen text and both click settings, but not for unseen text.",
+          "Three controlled comparisons show where the gains come from. Keeping the raw prompt confidence matters, and normalising it away is the worst input everywhere. DINOv2 features add six to seven points on seen categories, while their effect on unseen categories depends on the protocol. A simulator calibrated to real prompt errors trains nearly as well as real prompts, within 1.7 points.",
+        ],
+        table: true,
+        figures: [
+          {
+            src: m("selection-repair", "03.jpg"),
+            caption: "Raw prompt, learned repair and ground truth. The chair leg is completed but spills onto its neighbour, the lamp shaft is recovered, and the bookcase target is erased rather than completed",
+          },
+          {
+            src: m("selection-repair", "04.jpg"),
+            caption: "Test IoU at 74, 145 and 290 training objects: clicks improve steadily, while unseen-category text stays flat",
+          },
+        ],
+      },
+      {
+        heading: "From selection to editing",
+        body: [
+          "A better mask is only worth having if it makes a better edit, so a separate study asks whether learning can improve the deformation itself. Every method receives the same drag handles and is measured against an as-rigid-as-possible reference: linear blend skinning, hard ARAP with raw or repaired masks, soft ARAP driven by the repaired probabilities, and two learned editors, one predicting the displacement directly and one learning a residual on top of soft ARAP.",
+          "On 60 new objects with 496 valid targets, the residual editor lowers balanced error from 0.220 to 0.188 and cuts far-background motion by more than 40%. It pays for this at the target: target error rises, the drag is completed less faithfully, and local shape distorts more. Neither learned editor met the success criterion registered before the evaluation.",
+        ],
+        figures: [
+          {
+            src: m("selection-repair", "05.jpg"),
+            caption: "Deformation error against the ARAP reference for a mug body and a bookcase base. Soft ARAP follows the target but drags the background along; the learned editor holds the background still but misses the target",
+          },
+        ],
+      },
+      {
+        heading: "Conclusion",
+        body: [
+          "A compact query-conditioned network recovers useful part structure from incomplete 2D evidence. It outperforms smoothing on seen categories for both kinds of prompt and on unseen categories for clicks. The gain is not uniform: text selection on unseen categories still favours a simple smoothing rule, and pretrained features help some categories far more than others.",
+          "The editing study makes a separate point. Selection accuracy and edit quality are different measurements, and learning shifted the balance between following the target and keeping the background still rather than improving both. Wider category coverage, stronger foundation-model baselines and deformations that hold both at once are the natural next steps.",
+        ],
+      },
+    ],
+    stats: [
+      {
+        value: "59.7%",
+        label: "Click IoU, seen categories",
+        detail: "from 31.8% for the raw prompt; 51.6% with smoothing",
+      },
+      {
+        value: "52.0%",
+        label: "Text IoU, seen categories",
+        detail: "from 42.0% for the raw prompt; 45.5% with smoothing",
+      },
+      {
+        value: "41.6%",
+        label: "Click IoU, unseen categories",
+        detail: "on Bed and Guitar, never seen in training",
+      },
+    ],
+    table: {
+      caption: "Held-out test, category-macro IoU (%)",
+      columns: ["Method", "Text seen", "Text unseen", "Click seen", "Click unseen"],
+      rows: [
+        { cells: ["Raw prompt", "42.02", "25.78", "31.75", "29.59"] },
+        { cells: ["Neighbourhood smoothing", "45.54", "28.68", "51.63", "39.21"] },
+        { cells: ["Point-SAM", "38.09", "25.82", "57.05", "40.12"] },
+        { cells: ["Learned repair", "52.00", "26.17", "59.69", "41.63"], highlight: true },
+      ],
+      note: "55 seen-category and 100 unseen-category test objects. Smoothing remains strongest on unseen text.",
+    },
+    links: [
+      { label: "Code", href: "https://github.com/yongyi2002/selection-repair-3d" },
+      { label: "Report", href: "/papers/selection-repair-report.pdf" },
+      { label: "Poster", href: "/papers/selection-repair-poster.pdf" },
+    ],
+    // The looping clip from the talk's opening slide: raw prompt, learned repair
+    // and ground truth cycling through a chair, a mug and a lamp.
+    cover: { src: m("selection-repair", "cover.mp4"), poster: m("selection-repair", "hero.jpg") },
+    hero: m("selection-repair", "hero.jpg"),
+    gallery: [{ src: m("selection-repair", "06.jpg"), caption: "The project poster" }],
   },
   {
     slug: "placing-nature",

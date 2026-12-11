@@ -70,6 +70,7 @@ const en = {
   "meta.role": "Role",
   "meta.publication": "Publication",
   "project.video": "Video",
+  "project.abstract": "Abstract",
   "project.prev": "← Previous",
   "project.next": "Next →",
   "project.allWorks": "← All works",
@@ -145,6 +146,7 @@ const zh: Record<UIKey, string> = {
   "meta.role": "担任角色",
   "meta.publication": "发表",
   "project.video": "视频",
+  "project.abstract": "摘要",
   "project.prev": "← 上一个",
   "project.next": "下一个 →",
   "project.allWorks": "← 全部作品",
@@ -308,5 +310,17 @@ export function localizeProject(project: Project, locale: Locale): Project {
       ...image,
       caption: t.galleryCaptions?.[i] ?? image.caption,
     })),
+    sections: project.sections?.map((section, i) => {
+      const zh = t.sections?.[i];
+      return {
+        ...section,
+        heading: zh?.heading ?? section.heading,
+        body: zh?.body ?? section.body,
+        figures: section.figures?.map((figure, j) => ({
+          ...figure,
+          caption: zh?.captions?.[j] ?? figure.caption,
+        })),
+      };
+    }),
   };
 }

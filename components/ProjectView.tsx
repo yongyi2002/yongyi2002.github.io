@@ -3,12 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { projects, getProject } from "@/lib/projects";
+import { projects, getProject, type ResultsTable } from "@/lib/projects";
 import { sizeOf } from "@/lib/image-sizes";
 import { domainLabel, localizeProject, type UIKey } from "@/lib/i18n";
 import { useLocale, useT } from "@/lib/use-locale";
 import { PageNav } from "@/components/PageNav";
 import { PaperCover } from "@/components/PaperCover";
+import { LoopingCover } from "@/components/LoopingCover";
 
 const META_KEYS = ["type", "instructor", "collaborators", "role", "publication"] as const;
 
@@ -31,6 +32,12 @@ export function ProjectView({ slug }: { slug: string }) {
           projects.filter((p) => p.category === "selected").indexOf(source) + 1,
         ).padStart(2, "0")
       : null;
+
+  // Figures are numbered once across the page: those placed in report sections
+  // first, then whatever is left in the gallery after them.
+  const sectionFigures = project.sections?.flatMap((s) => s.figures ?? []) ?? [];
+  const tableInSection = project.sections?.some((s) => s.table) ?? false;
+  let figureNo = 0;
 
   const metaEntries = META_KEYS.flatMap((key) => {
     const value = project.meta[key];
@@ -65,7 +72,14 @@ export function ProjectView({ slug }: { slug: string }) {
       </header>
 
       <figure className="relative aspect-[16/9] overflow-hidden bg-line">
-        {project.hero ? (
+        {project.cover ? (
+          <LoopingCover
+            src={project.cover.src}
+            poster={project.cover.poster}
+            label={project.title}
+            className="size-full object-cover"
+          />
+        ) : project.hero ? (
           <Image
             src={project.hero}
             alt={project.title}
@@ -143,6 +157,11 @@ export function ProjectView({ slug }: { slug: string }) {
         </aside>
 
         <div>
+          {project.sections && (
+            <h2 className="mb-4 font-mono text-xs uppercase tracking-wide text-muted">
+              {t("project.abstract")}
+            </h2>
+          )}
           {project.description.map((paragraph, i) => (
             <p
               key={i}
@@ -159,60 +178,57 @@ export function ProjectView({ slug }: { slug: string }) {
         </div>
       </div>
 
-      {project.table && (
-        <section className="border-t border-line pt-12 sm:pt-16">
-          {project.table.caption && (
+      {project.sections?.map((section, i) => (
+        <section key={section.heading} className="border-t border-line py-12 sm:py-16">
+          <div className="grid gap-4 md:grid-cols-[1fr_2fr] md:gap-12">
             <h2 className="font-mono text-xs uppercase tracking-wide text-muted">
-              {project.table.caption}
+              <span className="text-accent">{String(i + 1).padStart(2, "0")}</span>
+              <span className="ml-3">{section.heading}</span>
             </h2>
-          )}
-          <div className="mt-5 overflow-x-auto">
-            <table className="w-full min-w-[34rem] border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-foreground/25">
-                  {project.table.columns.map((column, i) => (
-                    <th
-                      key={column}
-                      scope="col"
-                      className={`py-2 pr-4 font-mono text-xs font-normal uppercase tracking-wide text-muted ${
-                        i === 0 ? "text-left" : "text-right"
-                      }`}
-                    >
-                      {column}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {project.table.rows.map((row) => (
-                  <tr
-                    key={row.cells[0]}
-                    className={`border-b border-line ${
-                      row.highlight ? "font-medium" : ""
-                    }`}
-                  >
-                    {row.cells.map((cell, i) => (
-                      <td
-                        key={i}
-                        className={`py-2.5 pr-4 ${
-                          i === 0
-                            ? "text-left"
-                            : "text-right tabular-nums"
-                        } ${row.highlight ? "" : "text-foreground/80"}`}
-                      >
-                        {cell}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <div>
+              {section.body.map((paragraph, j) => (
+                <p
+                  key={j}
+                  className="mb-5 text-[15px] leading-relaxed text-foreground/90 last:mb-0 sm:text-base"
+                >
+                  {paragraph}
+                </p>
+              ))}
+            </div>
           </div>
-          {project.table.note && (
-            <p className="mt-4 max-w-2xl text-xs leading-relaxed text-muted">
-              {project.table.note}
-            </p>
+          {section.table && project.table && (
+            <div className="mt-10">
+              <ResultsTableBlock table={project.table} />
+            </div>
           )}
+          {section.figures?.map((image) => {
+            const { width, height } = sizeOf(image.src);
+            const n = ++figureNo;
+            return (
+              <figure key={image.src} className="mt-10">
+                <Image
+                  src={image.src}
+                  alt={image.caption ?? t("project.imageAlt", { title: project.title, n })}
+                  width={width}
+                  height={height}
+                  sizes="(max-width: 1024px) 100vw, 1024px"
+                  className="mx-auto h-auto max-h-[85vh] w-auto max-w-full"
+                  style={image.maxWidth ? { maxWidth: `min(100%, ${image.maxWidth}px)` } : undefined}
+                />
+                {image.caption && (
+                  <figcaption className="mt-3 font-mono text-xs text-muted">
+                    {String(n).padStart(2, "0")} — {image.caption}
+                  </figcaption>
+                )}
+              </figure>
+            );
+          })}
+        </section>
+      ))}
+
+      {project.table && !tableInSection && (
+        <section className="border-t border-line pt-12 sm:pt-16">
+          <ResultsTableBlock table={project.table} />
         </section>
       )}
 
@@ -252,7 +268,7 @@ export function ProjectView({ slug }: { slug: string }) {
             />
             {image.caption && (
               <figcaption className="mt-3 font-mono text-xs text-muted">
-                {String(i + 1).padStart(2, "0")} — {image.caption}
+                {String(sectionFigures.length + i + 1).padStart(2, "0")} — {image.caption}
               </figcaption>
             )}
           </figure>
@@ -297,6 +313,66 @@ export function ProjectView({ slug }: { slug: string }) {
         </Link>
       </div>
       </article>
+    </>
+  );
+}
+
+/** The results table, shared by its own section and by a report section that claims it. */
+function ResultsTableBlock({ table }: { table: ResultsTable }) {
+  return (
+    <>
+      {table.caption && (
+        <h2 className="font-mono text-xs uppercase tracking-wide text-muted">
+          {table.caption}
+        </h2>
+      )}
+      <div className="mt-5 overflow-x-auto">
+        <table className="w-full min-w-[34rem] border-collapse text-sm">
+          <thead>
+            <tr className="border-b border-foreground/25">
+              {table.columns.map((column, i) => (
+                <th
+                  key={column}
+                  scope="col"
+                  className={`py-2 pr-4 font-mono text-xs font-normal uppercase tracking-wide text-muted ${
+                    i === 0 ? "text-left" : "text-right"
+                  }`}
+                >
+                  {column}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {table.rows.map((row) => (
+              <tr
+                key={row.cells[0]}
+                className={`border-b border-line ${
+                  row.highlight ? "font-medium" : ""
+                }`}
+              >
+                {row.cells.map((cell, i) => (
+                  <td
+                    key={i}
+                    className={`py-2.5 pr-4 ${
+                      i === 0
+                        ? "text-left"
+                        : "text-right tabular-nums"
+                    } ${row.highlight ? "" : "text-foreground/80"}`}
+                  >
+                    {cell}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {table.note && (
+        <p className="mt-4 max-w-2xl text-xs leading-relaxed text-muted">
+          {table.note}
+        </p>
+      )}
     </>
   );
 }

@@ -71,6 +71,13 @@ export const profile = {
       end: "2026-08",
       kind: "work",
     },
+    {
+      school: "CMU Machine Learning Dept.",
+      degree: "Research Assistant, Prof. Matthew R. Gormley · Computer-use agents",
+      period: "Nov 2026 — Present",
+      start: "2026-11",
+      kind: "work",
+    },
   ] as {
     school: string;
     degree: string;
