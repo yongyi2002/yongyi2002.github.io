@@ -1,5 +1,9 @@
+"use client";
+
 import Link from "next/link";
+import { domainLabel } from "@/lib/i18n";
 import { DOMAINS, projects } from "@/lib/projects";
+import { useLocale, useT } from "@/lib/use-locale";
 
 /**
  * Every selected project against the domains it works in.
@@ -18,6 +22,8 @@ import { DOMAINS, projects } from "@/lib/projects";
  * screen reader and the marks are decoration over text.
  */
 export function DomainMatrix() {
+  const locale = useLocale();
+  const t = useT();
   const rows = projects
     .filter((project) => project.category === "selected")
     .map((project) => {
@@ -46,7 +52,7 @@ export function DomainMatrix() {
         <thead>
           <tr>
             <th scope="col" className="label whitespace-nowrap pb-3 pr-6 text-left font-normal text-faint">
-              Project
+              {t("matrix.project")}
             </th>
             {DOMAINS.map((domain) => (
               <th
@@ -54,7 +60,7 @@ export function DomainMatrix() {
                 scope="col"
                 className="label whitespace-nowrap px-3 pb-3 text-left font-normal text-faint"
               >
-                {domain}
+                {domainLabel(domain, locale)}
               </th>
             ))}
           </tr>
@@ -78,7 +84,7 @@ export function DomainMatrix() {
               </th>
               {columns.map((on, i) => (
                 <td key={DOMAINS[i]} className="px-3 py-2.5">
-                  <span className="sr-only">{on ? "yes" : "no"}</span>
+                  <span className="sr-only">{on ? t("matrix.yes") : t("matrix.no")}</span>
                   <span
                     aria-hidden
                     className={`block size-2.5 rounded-full ${on ? "bg-accent" : "bg-line"}`}

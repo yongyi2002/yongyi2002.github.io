@@ -1,4 +1,7 @@
+"use client";
+
 import { profile } from "@/lib/profile";
+import { useT } from "@/lib/use-locale";
 
 const ICONS: Record<string, React.ReactNode> = {
   github: (
@@ -14,11 +17,12 @@ const iconClass =
 
 /** Email plus whichever profile links have a URL filled in. */
 export function SocialLinks() {
+  const t = useT();
   const links = profile.links.filter((l) => l.href);
 
   return (
     <div className="flex items-center gap-2">
-      <a href={`mailto:${profile.email}`} aria-label="Email" title={profile.email} className={iconClass}>
+      <a href={`mailto:${profile.email}`} aria-label={t("social.email")} title={profile.email} className={iconClass}>
         <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
           <rect x="2.5" y="4.5" width="19" height="15" rx="2" />
           <path d="m3 6.5 9 6.5 9-6.5" strokeLinecap="round" strokeLinejoin="round" />

@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useT } from "@/lib/use-locale";
 
 type Theme = "light" | "dark";
 
 export function ThemeToggle() {
+  const t = useT();
   const [theme, setTheme] = useState<Theme | null>(null);
 
   // Read whatever the inline boot script already applied, so the button label
@@ -29,7 +31,7 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+      aria-label={theme === "dark" ? t("theme.toLight") : t("theme.toDark")}
       className="grid size-8 place-items-center rounded-full border border-line text-muted transition-colors hover:text-foreground"
     >
       {/* Rendered only once the client knows the theme, to avoid a mismatched icon */}

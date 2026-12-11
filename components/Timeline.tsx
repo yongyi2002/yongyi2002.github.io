@@ -1,3 +1,8 @@
+"use client";
+
+import { useT } from "@/lib/use-locale";
+
+
 type Entry = {
   school: string;
   degree: string;
@@ -21,6 +26,7 @@ function toYear(value: string) {
  * concurrent tracks instead.
  */
 export function Timeline({ entries, now }: { entries: Entry[]; now: string }) {
+  const t = useT();
   const nowYear = toYear(now);
 
   const rows = entries
@@ -39,6 +45,7 @@ export function Timeline({ entries, now }: { entries: Entry[]; now: string }) {
     (_, i) => min + i,
   );
 
+
   return (
     <div className="max-w-3xl">
       {/* axis */}
@@ -56,7 +63,7 @@ export function Timeline({ entries, now }: { entries: Entry[]; now: string }) {
           className="label absolute top-0 -translate-x-1/2 text-accent"
           style={{ left: `${pct(nowYear)}%` }}
         >
-          Now
+          {t("timeline.now")}
         </span>
       </div>
 
@@ -132,15 +139,15 @@ export function Timeline({ entries, now }: { entries: Entry[]; now: string }) {
       <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 sm:ml-48">
         <span className="flex items-center gap-2 font-mono text-[10px] text-faint">
           <span className="h-2.5 w-5 rounded-[1px] border border-foreground/30 bg-foreground/5" />
-          Education
+          {t("timeline.education")}
         </span>
         <span className="flex items-center gap-2 font-mono text-[10px] text-faint">
           <span className="h-2.5 w-5 rounded-[1px] bg-accent/70" />
-          Work &amp; Research
+          {t("timeline.work")}
         </span>
         <span className="flex items-center gap-2 font-mono text-[10px] text-faint">
           <span className="h-2.5 w-5 rounded-[1px] border border-dashed border-foreground/25" />
-          Projected
+          {t("timeline.projected")}
         </span>
       </div>
     </div>

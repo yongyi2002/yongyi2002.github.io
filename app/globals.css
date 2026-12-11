@@ -48,6 +48,33 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Chinese. Geist has no CJK glyphs, so name the system faces rather than
+   leaving the fallback to chance, and ease the tight latin tracking and the
+   wide mono label spacing, which pull Chinese characters apart. */
+:root[lang="zh-CN"] body {
+  font-family:
+    var(--font-sans), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC",
+    ui-sans-serif, system-ui, sans-serif;
+  line-break: strict;
+}
+
+:root[lang="zh-CN"] .tracking-tighter,
+:root[lang="zh-CN"] .tracking-tight {
+  letter-spacing: 0;
+}
+
+:root[lang="zh-CN"] .label {
+  font-family:
+    var(--font-mono), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+:root[lang="zh-CN"] .font-mono {
+  font-family:
+    var(--font-mono), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-monospace, monospace;
+}
+
 ::selection {
   background: color-mix(in srgb, var(--accent) 28%, transparent);
   color: var(--foreground);

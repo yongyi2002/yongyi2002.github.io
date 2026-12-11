@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useT } from "@/lib/use-locale";
 
 export type Section = { id: string; label: string; count?: number };
 
@@ -10,6 +11,7 @@ export type Section = { id: string; label: string; count?: number };
  * a position indicator rather than a plain list of links.
  */
 export function SectionNav({ sections }: { sections: Section[] }) {
+  const t = useT();
   const [active, setActive] = useState(sections[0]?.id ?? "");
 
   useEffect(() => {
@@ -55,9 +57,9 @@ export function SectionNav({ sections }: { sections: Section[] }) {
   );
 
   return (
-    <nav aria-label="Sections" className="hidden md:block">
+    <nav aria-label={t("nav.sections")} className="hidden md:block">
       <div className="flex items-baseline justify-between border-b border-line pb-2">
-        <span className="label text-faint">Index</span>
+        <span className="label text-faint">{t("nav.index")}</span>
         <span className="font-mono text-[10px] text-faint">
           <span className="text-accent">{String(activeIndex + 1).padStart(2, "0")}</span>
           <span className="mx-px">/</span>

@@ -1,6 +1,10 @@
+"use client";
+
 import Link from "next/link";
+import { localizePublication } from "@/lib/i18n";
 import { profile } from "@/lib/profile";
 import { publications, type Author } from "@/lib/publications";
+import { useLocale, useT } from "@/lib/use-locale";
 
 /**
  * A paper with hundreds of authors is printed by its leading names and a count.
@@ -20,6 +24,7 @@ function Authors({
   total?: number;
   open?: boolean;
 }) {
+  const t = useT();
   const uncounted = total && total > authors.length ? total - authors.length : 0;
   // An open list is quoted to the fifty below it, so growth never makes the
   // line wrong — only slightly modest.
@@ -43,10 +48,10 @@ function Authors({
       ))}
       {uncounted > 0 && (
         <>
-          {` and ${counted} others`}
+          {t("pubs.andOthers", { n: counted })}
           {!ownerListed && (
             <>
-              {", including "}
+              {t("pubs.including")}
               <span className="font-medium text-foreground">{profile.name}</span>
             </>
           )}
@@ -60,14 +65,17 @@ const pill =
   "label border border-line px-3 py-1.5 text-faint transition-colors hover:border-accent hover:text-accent";
 
 export function Publications() {
+  const locale = useLocale();
+  const t = useT();
   if (publications.length === 0) return null;
 
   return (
     <section id="publications" className="scroll-mt-4 border-b border-line px-8 py-16 md:px-16 md:py-20">
-      <span className="label mb-8 block text-accent">Selected Publications</span>
+      <span className="label mb-8 block text-accent">{t("pubs.heading")}</span>
 
       <ol className="space-y-14">
-        {publications.map((p) => {
+        {publications.map((source) => {
+          const p = localizePublication(source, locale);
           const firstAuthors = p.authors.filter((a) => a.first).length;
           const isFirstAuthor = p.authors.find((a) => a.name === profile.name)?.first;
 
@@ -76,7 +84,7 @@ export function Publications() {
               <div className="flex flex-wrap items-center gap-2">
                 {isFirstAuthor && (
                   <span className="label border border-accent/40 px-2 py-1 text-accent">
-                    {firstAuthors > 1 ? "Co-first author" : "First author"}
+                    {firstAuthors > 1 ? t("pubs.coFirstAuthor") : t("pubs.firstAuthor")}
                   </span>
                 )}
                 {/* Outlined like the authorship badge but in the quiet ink:
@@ -103,9 +111,7 @@ export function Publications() {
 
               {firstAuthors > 0 && (
                 <p className="mt-1 text-xs text-muted">
-                  {firstAuthors > 1
-                    ? "* Equal contribution — co-first authors"
-                    : "* First author"}
+                  {firstAuthors > 1 ? t("pubs.noteEqual") : t("pubs.noteFirst")}
                 </p>
               )}
 
@@ -118,17 +124,17 @@ export function Publications() {
                     benchmark it is the better front door than the preprint. */}
                 {p.homepage && (
                   <a href={p.homepage} target="_blank" rel="noreferrer" className={pill}>
-                    Website ↗
+                    {t("pubs.website")} ↗
                   </a>
                 )}
                 {p.url && (
                   <a href={p.url} target="_blank" rel="noreferrer" className={pill}>
-                    Paper ↗
+                    {t("pubs.paper")} ↗
                   </a>
                 )}
                 {p.pdf && (
                   <a href={p.pdf} target="_blank" rel="noreferrer" className={pill}>
-                    PDF ↗
+                    {t("pubs.pdf")} ↗
                   </a>
                 )}
                 {p.doi && (
@@ -138,22 +144,22 @@ export function Publications() {
                     rel="noreferrer"
                     className={pill}
                   >
-                    DOI ↗
+                    {t("pubs.doi")} ↗
                   </a>
                 )}
                 {p.code && (
                   <a href={p.code} target="_blank" rel="noreferrer" className={pill}>
-                    Code ↗
+                    {t("pubs.code")} ↗
                   </a>
                 )}
                 {p.dataset && (
                   <a href={p.dataset} target="_blank" rel="noreferrer" className={pill}>
-                    Dataset ↗
+                    {t("pubs.dataset")} ↗
                   </a>
                 )}
                 {p.project && (
                   <Link href={`/projects/${p.project}`} className={pill}>
-                    Project →
+                    {t("pubs.project")} →
                   </Link>
                 )}
               </div>

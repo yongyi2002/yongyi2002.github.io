@@ -6,7 +6,9 @@ import { useMemo, useState } from "react";
 import { Frame } from "@/components/Frame";
 import { LoopingCover } from "@/components/LoopingCover";
 import { PaperCover } from "@/components/PaperCover";
+import { domainLabel, localizeProject } from "@/lib/i18n";
 import { DOMAINS, type Project } from "@/lib/projects";
+import { useLocale, useT } from "@/lib/use-locale";
 
 type Props = { projects: Project[]; startIndex?: number };
 
@@ -23,8 +25,16 @@ const FILTER = "label border px-3 py-1.5 transition-colors";
 const FILTER_REST = "border-line text-faint hover:border-accent hover:text-accent";
 const FILTER_ON = "border-accent bg-accent/10 text-accent";
 
-export function ProjectIndex({ projects, startIndex = 1 }: Props) {
+export function ProjectIndex({ projects: source, startIndex = 1 }: Props) {
+  const locale = useLocale();
+  const t = useT();
   const [active, setActive] = useState<string>("All");
+
+  // Filtering runs on the English domain keys; only what is printed is translated.
+  const projects = useMemo(
+    () => source.map((project) => localizeProject(project, locale)),
+    [source, locale],
+  );
 
   const counts = useMemo(() => {
     const map = new Map<string, number>([["All", projects.length]]);
@@ -57,7 +67,7 @@ export function ProjectIndex({ projects, startIndex = 1 }: Props) {
               aria-pressed={isActive}
               className={`${FILTER} ${isActive ? FILTER_ON : FILTER_REST}`}
             >
-              {filter}
+              {filter === "All" ? t("index.all") : domainLabel(filter as never, locale)}
               <sup className="ml-1 tracking-normal">{counts.get(filter)}</sup>
             </button>
           );
@@ -107,7 +117,7 @@ export function ProjectIndex({ projects, startIndex = 1 }: Props) {
                       <LoopingCover
                         src={project.cover.src}
                         poster={project.cover.poster}
-                        label={`${project.title} — looping clip`}
+                        label={t("index.clip", { title: project.title })}
                         className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
                       />
                     ) : cover ? (
@@ -128,10 +138,10 @@ export function ProjectIndex({ projects, startIndex = 1 }: Props) {
                       className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-3 opacity-0 transition-opacity duration-500 group-hover:opacity-100 sm:p-4"
                     >
                       <span className="label translate-y-1 bg-background/85 px-2 py-1 text-accent backdrop-blur-sm transition-transform duration-500 group-hover:translate-y-0">
-                        ▸ Open project
+                        {t("index.open")}
                       </span>
                       <span className="label hidden translate-y-1 bg-background/85 px-2 py-1 text-faint backdrop-blur-sm transition-transform duration-500 group-hover:translate-y-0 sm:inline-block">
-                        {project.domains[0]}
+                        {domainLabel(project.domains[0], locale)}
                       </span>
                     </div>
                   </div>
@@ -151,7 +161,7 @@ export function ProjectIndex({ projects, startIndex = 1 }: Props) {
 
       {shown.length === 0 && (
         <p className="px-8 py-20 text-sm text-muted md:px-16">
-          Nothing in this category yet.
+          {t("index.empty")}
         </p>
       )}
     </>
