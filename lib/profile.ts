@@ -12,7 +12,7 @@ export const profile = {
     "Computational designer and AI engineer. Agent development, human–agent interaction, vision-language models, robotic fabrication and urban perception.",
 
   /** Short self-description, shown under the name in the sidebar. */
-  role: ["Computational Designer,", "AI Engineer &", "Creative Technologist."],
+  role: ["AI Engineer &", "Creative Technologist."],
 
   /**
    * The introduction. Kept to what the timeline and publications sections below
