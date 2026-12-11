@@ -100,7 +100,12 @@ export function ProjectIndex({ projects: source, startIndex = 1 }: Props) {
                   />
                   <div>
                     <span className="label block text-accent">/{number}</span>
-                    <h3 className="mt-2 text-3xl font-medium tracking-tight text-foreground/90 transition-colors group-hover:text-foreground md:text-5xl">
+                    {/* Sized to the viewport rather than fixed: the title shares its row
+                        with the year and kind, and at a fixed 3rem the longest title
+                        wrapped on any screen under about 1600px. 2.6vw keeps it on one
+                        line from a 1280px laptop up, and the cap holds today's size on
+                        wide screens. */}
+                    <h3 className="mt-2 text-3xl font-medium tracking-tight text-foreground/90 transition-colors group-hover:text-foreground md:text-[clamp(1.875rem,2.6vw,3rem)]">
                       {project.title}
                     </h3>
                   </div>
