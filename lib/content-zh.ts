@@ -37,10 +37,11 @@ export type ProjectZh = {
     note?: string;
   };
   videoCaption?: string;
+  walkthroughCaption?: string;
   /** Aligned by position with the English `gallery`. */
   galleryCaptions?: string[];
   /** Aligned by position with the English `sections`; `captions` with each section's figures. */
-  sections?: { heading?: string; body?: string[]; captions?: string[] }[];
+  sections?: { heading?: string; body?: string[]; captions?: string[]; clipCaption?: string; audioCaption?: string; referenceLabel?: string }[];
 };
 
 export const domainsZh: Record<Domain, string> = {
@@ -257,6 +258,38 @@ export const projectsZh: Record<string, ProjectZh> = {
       note: "测试集包含 55 个已见类别物体和 100 个未见类别物体。在未见类别的文本任务上，平滑仍然最好。",
     },
     galleryCaptions: ["项目海报"],
+  },
+  "synesound": {
+    subtitle: "面向 AI 辅助作曲的可视化交互界面",
+    blurb: "在画布上混色配和弦，在纸上画出乐谱。SyneSound 将颜色和形状转化为音乐生成模型能理解的创作指令。",
+    kind: "交互原型",
+    meta: { type: "NOVA 黑客松" },
+    tags: ["创意工具", "计算机视觉", "MusicGen", "无障碍设计"],
+    walkthroughCaption: "SyneSound 演示 · 1 分钟",
+    description: [
+      "在听到第一个音之前，能先写出多少音乐？从联觉获得灵感，我们为聋人和重听创作者设计了一张音乐画布。颜色代表音符，箭头指示顺序，圆点的律动让节拍看得见。",
+    ],
+    sections: [
+      {
+        heading: "混色与和弦",
+        body: ["切换调式，调色板也会改变。试着把同样三个音叠成和弦，再把它们排成音序。"],
+      },
+      {
+        heading: "从画布到声音",
+        body: ["画布能精确显示每个音符和和弦。模型根据颜色、调式等线索自由编曲，同一张画布也可能生成不同的音乐。"],
+      },
+      {
+        heading: "双人试用",
+        body: ["看不到画布的听众，能听出创作者想表达的情绪吗？两位参与者分别记录了创作意图和听后感受。"],
+        referenceLabel: "在 YouTube 观看双人试用 · 0:26",
+      },
+      {
+        heading: "纸上作曲",
+        body: ["换掉鼠标，用彩笔在纸上作曲。手机镜头捕捉笔迹，色相提示和声，明暗提示速度，尖锐的转角提示重音。"],
+        clipCaption: "笔迹被识别后立即高亮，音乐在 30 到 90 秒后生成。",
+        audioCaption: "用这幅画生成的音乐 · 20 秒",
+      },
+    ],
   },
   "placing-nature": {
     subtitle: "与机械臂协作的交互式找形",

@@ -210,6 +210,22 @@ export const imageSizes: Record<string, { width: number; height: number }> = {
     "height": 936,
     "width": 1400
   },
+  "/media/synesound/hero.jpg": {
+    "height": 720,
+    "width": 1280
+  },
+  "/media/synesound/score.jpg": {
+    "height": 810,
+    "width": 1440
+  },
+  "/media/synesound/sketch.jpg": {
+    "height": 2048,
+    "width": 1536
+  },
+  "/media/synesound/walkthrough.jpg": {
+    "height": 810,
+    "width": 1440
+  },
   "/media/xiongan-wings/01.jpg": {
     "height": 1467,
     "width": 2200

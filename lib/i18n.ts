@@ -301,6 +301,10 @@ export function localizeProject(project: Project, locale: Locale): Project {
         return label ? { ...row, cells: [label, ...row.cells.slice(1)] } : row;
       }),
     },
+    walkthrough: project.walkthrough && {
+      ...project.walkthrough,
+      caption: t.walkthroughCaption ?? project.walkthrough.caption,
+    },
     video: project.video && {
       ...project.video,
       caption: t.videoCaption ?? project.video.caption,
@@ -316,6 +320,15 @@ export function localizeProject(project: Project, locale: Locale): Project {
         ...section,
         heading: zh?.heading ?? section.heading,
         body: zh?.body ?? section.body,
+        clipCaption: zh?.clipCaption ?? section.clipCaption,
+        audio: section.audio && {
+          ...section.audio,
+          caption: zh?.audioCaption ?? section.audio.caption,
+        },
+        reference: section.reference && {
+          ...section.reference,
+          label: zh?.referenceLabel ?? section.reference.label,
+        },
         figures: section.figures?.map((figure, j) => ({
           ...figure,
           caption: zh?.captions?.[j] ?? figure.caption,

@@ -83,6 +83,7 @@ export function ProjectIndex({ projects: source, startIndex = 1 }: Props) {
           // A project may point the card at a frame cut from its hero when the
           // hero itself is a board that does not shrink well.
           const cover = project.coverImage ?? project.hero;
+          const clip = project.indexCover ?? project.cover;
 
           return (
             <article
@@ -118,10 +119,10 @@ export function ProjectIndex({ projects: source, startIndex = 1 }: Props) {
 
                 <Frame>
                   <div className="relative aspect-[16/9]">
-                    {project.cover ? (
+                    {clip ? (
                       <LoopingCover
-                        src={project.cover.src}
-                        poster={project.cover.poster}
+                        src={clip.src}
+                        poster={clip.poster}
                         label={t("index.clip", { title: project.title })}
                         className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
                       />

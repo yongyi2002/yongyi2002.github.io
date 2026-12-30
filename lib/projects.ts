@@ -42,6 +42,11 @@ export type ProjectSection = {
   heading: string;
   body: string[];
   figures?: GalleryImage[];
+  clip?: Pick<ProjectVideo, "src" | "poster">;
+  clipCaption?: string;
+  audio?: { src: string; caption: string };
+  illustration?: "chord" | "generation" | "pilot";
+  reference?: ProjectLink;
   table?: boolean;
 };
 
@@ -86,11 +91,15 @@ export type Project = {
   links?: ProjectLink[];
   /** Documentation clip, shown above the image sequence */
   video?: ProjectVideo;
+  introFigure?: "sketch";
+  walkthrough?: ProjectVideo & { youtube: string; resultStart: number };
   /**
    * Silent looping cover for the index, cut from `video`. A short muted video
    * rather than a GIF: same effect, a fraction of the bytes at full width.
    */
   cover?: { src: string; poster: string };
+  /** Optional index-only animation when the project page opens with a different clip. */
+  indexCover?: { src: string; poster: string };
   /** Cover photograph. Omit for papers that only have a typographic cover. */
   hero?: string;
   /**
@@ -379,6 +388,61 @@ export const projects: Project[] = [
     cover: { src: m("selection-repair", "cover.mp4"), poster: m("selection-repair", "hero.jpg") },
     hero: m("selection-repair", "hero.jpg"),
     gallery: [{ src: m("selection-repair", "06.jpg"), caption: "The project poster" }],
+  },
+  {
+    slug: "synesound",
+    category: "selected",
+    domains: ["AI/ML", "Computational Design"],
+    kind: "Interaction Prototype",
+    title: "SyneSound",
+    subtitle: "A Visual Interface for AI-Assisted Music Composition",
+    year: "2025",
+    blurb: "Mix colors to build a chord or sketch a score on paper. SyneSound turns visual choices into musical instructions for a generative model.",
+    meta: {
+      type: "NOVA Hackathon",
+      collaborators: "Yunxiang Ma",
+    },
+    tags: ["Creative Tools", "Computer Vision", "MusicGen", "Accessibility"],
+    links: [{ label: "Code", href: "https://github.com/yongyi2002/Nova_synethesis" }],
+    hero: m("synesound", "walkthrough.jpg"),
+    indexCover: { src: m("synesound", "score.mp4"), poster: m("synesound", "score.jpg") },
+    introFigure: "sketch",
+    walkthrough: {
+      src: m("synesound", "walkthrough.mp4"),
+      poster: m("synesound", "walkthrough.jpg"),
+      caption: "SyneSound demo · 1 min",
+      resultStart: 40,
+      youtube: "https://www.youtube.com/watch?v=qbZ14Et57BM",
+    },
+    description: [
+      "What can you compose before hearing a note? Inspired by synesthesia, we built a visual instrument with Deaf and hard-of-hearing creators in mind. Colors stand for notes, arrows set their order, and moving circles show the beat.",
+    ],
+    sections: [
+      {
+        heading: "Mixing colors",
+        body: ["Each mode has its own palette. Try grouping the same three notes into a chord or spreading them into a sequence."],
+        illustration: "chord",
+      },
+      {
+        heading: "From canvas to sound",
+        body: ["The canvas shows exact notes and chords. The model receives broader cues, so the arrangement can change each time it generates a track."],
+        illustration: "generation",
+      },
+      {
+        heading: "Two-person pilot",
+        body: ["Could a listener hear the mood the creator had in mind without seeing the drawing? Both participants rated the mood independently."],
+        illustration: "pilot",
+        reference: { label: "Watch the pilot on YouTube · 0:26", href: "https://www.youtube.com/watch?v=qbZ14Et57BM&t=26s" },
+      },
+      {
+        heading: "Drawing on paper",
+        body: ["We traded the mouse for markers. A phone camera reads the drawing, using hue to guide harmony, brightness to suggest tempo and sharp corners to suggest accents."],
+        clip: { src: m("synesound", "cover.mp4"), poster: m("synesound", "hero.jpg") },
+        clipCaption: "The camera highlights marks immediately. The music follows 30 to 90 seconds later.",
+        audio: { src: m("synesound", "sketch.m4a"), caption: "Music generated from this drawing · 20 sec" },
+      },
+    ],
+    gallery: [],
   },
   {
     slug: "placing-nature",

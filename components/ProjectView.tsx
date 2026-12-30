@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -9,6 +10,7 @@ import { domainLabel, localizeProject, type UIKey } from "@/lib/i18n";
 import { useLocale, useT } from "@/lib/use-locale";
 import { PageNav } from "@/components/PageNav";
 import { PaperCover } from "@/components/PaperCover";
+import { SyneSoundFigure } from "@/components/SyneSoundFigure";
 import { LoopingCover } from "@/components/LoopingCover";
 
 const META_KEYS = ["type", "instructor", "collaborators", "role", "publication"] as const;
@@ -16,6 +18,7 @@ const META_KEYS = ["type", "instructor", "collaborators", "role", "publication"]
 export function ProjectView({ slug }: { slug: string }) {
   const locale = useLocale();
   const t = useT();
+  const demoRef = useRef<HTMLVideoElement>(null);
 
   const source = getProject(slug);
   if (!source) notFound();
@@ -72,7 +75,16 @@ export function ProjectView({ slug }: { slug: string }) {
       </header>
 
       <figure className="relative aspect-[16/9] overflow-hidden bg-line">
-        {project.cover ? (
+        {project.walkthrough ? (
+          <video
+            ref={demoRef}
+            className="size-full bg-black"
+            src={project.walkthrough.src}
+            poster={project.walkthrough.poster}
+            aria-label={project.walkthrough.caption}
+            controls playsInline preload="metadata"
+          />
+        ) : project.cover ? (
           <LoopingCover
             src={project.cover.src}
             poster={project.cover.poster}
@@ -92,6 +104,31 @@ export function ProjectView({ slug }: { slug: string }) {
           <PaperCover project={project} />
         )}
       </figure>
+
+      {project.walkthrough && (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line py-4 text-sm">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+            <p className="font-mono text-xs text-muted">{project.walkthrough.caption}</p>
+            <button
+              type="button"
+              className="cursor-pointer underline underline-offset-4 hover:text-accent"
+              data-seek={project.walkthrough.resultStart}
+              onClick={() => {
+                const video = demoRef.current;
+                if (!video || !project.walkthrough) return;
+                video.currentTime = project.walkthrough.resultStart;
+                void video.play().catch(() => video.focus());
+              }}
+            >
+              {locale === "zh" ? "试听生成结果" : "Hear the result"} · 0:{project.walkthrough.resultStart}
+            </button>
+          </div>
+          <a className="underline underline-offset-4 hover:text-accent" target="_blank" rel="noreferrer"
+            href={project.walkthrough.youtube}>
+            {locale === "zh" ? "在 YouTube 观看原版演示" : "Original demo on YouTube"} ↗
+          </a>
+        </div>
+      )}
 
       {project.stats && project.stats.length > 0 && (
         <dl className="grid gap-8 border-b border-line py-10 sm:grid-cols-3 sm:gap-6">
@@ -178,6 +215,8 @@ export function ProjectView({ slug }: { slug: string }) {
         </div>
       </div>
 
+      {project.introFigure && <SyneSoundFigure kind={project.introFigure} zh={locale === "zh"} />}
+
       {project.sections?.map((section, i) => (
         <section key={section.heading} className="border-t border-line py-12 sm:py-16">
           <div className="grid gap-4 md:grid-cols-[1fr_2fr] md:gap-12">
@@ -196,6 +235,32 @@ export function ProjectView({ slug }: { slug: string }) {
               ))}
             </div>
           </div>
+          {section.illustration && <SyneSoundFigure kind={section.illustration} zh={locale === "zh"} />}
+          {section.reference && (
+            <div className="mt-4 text-right">
+              <a className="text-sm underline underline-offset-4 hover:text-accent"
+                href={section.reference.href} target="_blank" rel="noreferrer">
+                {section.reference.label} ↗
+              </a>
+            </div>
+          )}
+          {section.clip && (
+            <figure className="mx-auto mt-10 max-w-3xl">
+              <video className="w-full" controls playsInline preload="none"
+                src={section.clip.src} poster={section.clip.poster}
+                aria-label={section.clipCaption ?? section.heading} />
+              {section.clipCaption && (
+                <figcaption className="mt-3 font-mono text-xs text-muted">{section.clipCaption}</figcaption>
+              )}
+            </figure>
+          )}
+          {section.audio && (
+            <figure className="mx-auto mt-6 flex max-w-3xl flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+              <figcaption className="text-sm text-muted">{section.audio.caption}</figcaption>
+              <audio controls preload="metadata" className="w-full sm:max-w-xs"
+                src={section.audio.src} aria-label={section.audio.caption} />
+            </figure>
+          )}
           {section.table && project.table && (
             <div className="mt-10">
               <ResultsTableBlock table={project.table} />
@@ -253,7 +318,7 @@ export function ProjectView({ slug }: { slug: string }) {
         </section>
       )}
 
-      <section className="space-y-12 border-t border-line pt-12 sm:space-y-16 sm:pt-16">
+      <section className="space-y-12 border-t border-line pt-12 empty:hidden sm:space-y-16 sm:pt-16">
         {project.gallery.map((image, i) => {
           const { width, height } = sizeOf(image.src);
           return (
