@@ -22,22 +22,6 @@ export const imageSizes: Record<string, { width: number; height: number }> = {
     "height": 1222,
     "width": 1890
   },
-  "/media/dynamic-facade/01.jpg": {
-    "height": 1650,
-    "width": 1238
-  },
-  "/media/dynamic-facade/02.jpg": {
-    "height": 1467,
-    "width": 2200
-  },
-  "/media/dynamic-facade/hero.jpg": {
-    "height": 1223,
-    "width": 1890
-  },
-  "/media/dynamic-facade/video-poster.jpg": {
-    "height": 720,
-    "width": 1280
-  },
   "/media/janusmm/01.jpg": {
     "height": 1238,
     "width": 2200

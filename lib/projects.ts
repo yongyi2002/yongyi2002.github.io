@@ -554,37 +554,6 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: "dynamic-facade",
-    domains: ["Digital Fabrication"],
-    kind: "Workshop",
-    category: "selected",
-    title: "Dynamic Facade",
-    subtitle: "Movable Structure Prototype Design",
-    year: "2024",
-    blurb: "A modular scissor-structure facade whose pattern shifts as the whole surface expands and contracts.",
-    meta: {
-      type: "Workshop (4 days)",
-      instructor: "Vera Parlac",
-      collaborators: "Jooyoung Lee",
-      role: "70% design · 100% laser cutting · 50% assembly",
-    },
-    tags: ["Kinetic Architecture", "Scissor Structure", "Laser Cutting", "Prototyping"],
-    description: [
-      "A dynamic facade blends aesthetics with functionality. Designed to respond to environmental changes or user needs, these adaptive systems incorporate sensors, smart materials and mechanical components, and offer an ever-changing visual identity that turns buildings into living, responsive structures.",
-      "In this four-day workshop we designed and built a prototype of a possible dynamic facade using a scissor structure. The idea is a modular surface in which the pattern of each box changes as the whole structure shrinks or expands.",
-    ],
-    video: {
-      src: m("dynamic-facade", "video.mp4"),
-      poster: m("dynamic-facade", "video-poster.jpg"),
-      caption: "The scissor structure folding and unfolding by hand",
-    },
-    hero: m("dynamic-facade", "hero.jpg"),
-    gallery: [
-      { src: m("dynamic-facade", "01.jpg"), caption: "Prototype detail — scissor linkages and lens components" },
-      { src: m("dynamic-facade", "02.jpg"), caption: "Component, one movable box, and the assembled frame" },
-    ],
-  },
-  {
     slug: "monument-to-loneliness",
     domains: ["Digital Fabrication", "Computational Design"],
     kind: "Studio Project",
